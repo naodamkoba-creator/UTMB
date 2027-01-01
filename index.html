@@ -220,7 +220,7 @@
     Imetengenezwa na inasimamiwa na Idara ya IT
   </div>
 
-  <div class="install-wrap" id="installWrap">
+  <div class="install-wrap" id="installWrap" style="display:none">
     <button type="button" class="btn-install" onclick="handleSmartInstall()">Install App</button>
   </div>
 
@@ -259,34 +259,65 @@
     }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
-    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || localStorage.getItem('utmb_installed') === '1') {
-      document.getElementById('installWrap').style.display = 'none';
+    var deferredPrompt = null;
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    var wrap = document.getElementById('installWrap');
+    var modal = document.getElementById('guideModal');
+    var closeBtn = modal.querySelector('.guide-close');
+    var popupBtn = document.createElement('button');
+    popupBtn.type = 'button';
+    popupBtn.className = 'btn-install';
+    popupBtn.style.cssText = 'margin-bottom:10px;display:none';
+    popupBtn.textContent = 'Install App';
+    popupBtn.onclick = handleSmartInstall;
+    modal.querySelector('.guide-box').insertBefore(popupBtn, closeBtn);
+    closeBtn.addEventListener('click', function () { popupBtn.style.display = 'none'; closeBtn.textContent = 'Nimeelewa'; });
+
+    function firstTime() {
+      try {
+        if (localStorage.getItem('utmb_popup2') === '1') return false;
+        localStorage.setItem('utmb_popup2', '1');
+      } catch (e) {}
+      return true;
     }
 
-    var deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); deferredPrompt = e; });
-    window.addEventListener('appinstalled', function() {
-      localStorage.setItem('utmb_installed', '1');
-      document.getElementById('installWrap').style.display = 'none';
-    });
-
     function handleSmartInstall() {
-      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (isIOS) {
         document.getElementById('guideTitle').textContent = "Weka App Kwenye Simu (iPhone)";
-        document.getElementById('guideText').innerHTML = "1. Bonyeza alama ya <b>Share</b> chini ya skrini.<br><br>2. Chagua <b>\"Add to Home Screen\"</b>.<br><br>3. Bonyeza <b>\"Add\"</b> juu kulia.";
-        document.getElementById('guideModal').style.display = 'flex';
-      } else if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function(r) {
-          if (r.outcome === 'accepted') { localStorage.setItem('utmb_installed', '1'); document.getElementById('installWrap').style.display = 'none'; }
-          deferredPrompt = null;
-        });
-      } else {
-        document.getElementById('guideTitle').textContent = "Weka App Kwenye Simu (Android)";
-        document.getElementById('guideText').innerHTML = "1. Bonyeza <b>vidoti vitatu (⋮)</b> juu kulia.<br><br>2. Chagua <b>\"Install app\"</b> au <b>\"Add to Home screen\"</b>.<br><br>3. Bonyeza <b>\"Install\"</b>.";
-        document.getElementById('guideModal').style.display = 'flex';
+        document.getElementById('guideText').innerHTML = "1. Bonyeza alama ya <b>Share</b> (kama huioni, bonyeza <b>•••</b> kwanza).<br><br>2. Chagua <b>\"Add to Home Screen\"</b>.<br><br>3. Bonyeza <b>\"Add\"</b>.";
+        modal.style.display = 'flex';
+        return;
       }
+      if (!deferredPrompt) return;
+      modal.style.display = 'none';
+      popupBtn.style.display = 'none';
+      closeBtn.textContent = 'Nimeelewa';
+      deferredPrompt.prompt();
+      deferredPrompt = null;
+      wrap.style.display = 'none';
+    }
+
+    // Android: neno "Install" linatokea tu pale simu iko tayari kuinstall moja kwa moja
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      wrap.style.display = '';
+      if (firstTime()) {
+        document.getElementById('guideTitle').textContent = "Weka UTMB Kwenye Simu";
+        document.getElementById('guideText').innerHTML = "Bonyeza <b>Install App</b> ili ufungue UTMB moja kwa moja kutoka kwenye simu yako.";
+        popupBtn.style.display = '';
+        closeBtn.textContent = 'Baadaye';
+        modal.style.display = 'flex';
+      }
+    });
+    window.addEventListener('appinstalled', function () { wrap.style.display = 'none'; modal.style.display = 'none'; });
+
+    if (isIOS && !isApp) {
+      wrap.style.display = '';
+      if (firstTime()) handleSmartInstall();
+    } else {
+      wrap.style.display = 'none';
     }
 
     function isDash() { return !document.getElementById("stepResult").classList.contains("hidden"); }
@@ -388,47 +419,7 @@
       document.getElementById("stepResult").classList.add("hidden");
       document.getElementById("stepPhone").classList.remove("hidden");
     }
-
-    // Dirisha la install: linatokea mara ya kwanza tu
-    (function () {
-      var ua = navigator.userAgent;
-      var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      if (!isIOS && !/Android/i.test(ua)) return;
-      if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;
-      try {
-        if (localStorage.getItem('utmb_installed') === '1' || localStorage.getItem('utmb_popup') === '1') return;
-        localStorage.setItem('utmb_popup', '1');
-      } catch (e) {}
-
-      var modal = document.getElementById('guideModal');
-      var text = document.getElementById('guideText');
-      var close = modal.querySelector('.guide-close');
-
-      if (isIOS) {
-        handleSmartInstall();
-        text.innerHTML += "<br><br><small>Umefungua ndani ya WhatsApp? Fungua kwanza kwenye <b>Safari</b>. Kama huoni Share, bonyeza <b>•••</b>.</small>";
-        return;
-      }
-
-      document.getElementById('guideTitle').textContent = "Weka UTMB Kwenye Simu";
-      text.innerHTML = "Bonyeza <b>Install App</b> ili ufungue UTMB moja kwa moja kutoka kwenye simu yako.";
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn-install';
-      btn.style.marginBottom = '10px';
-      btn.textContent = 'Install App';
-      modal.querySelector('.guide-box').insertBefore(btn, close);
-      close.textContent = 'Baadaye';
-
-      function reset() { btn.remove(); close.textContent = 'Nimeelewa'; }
-      close.addEventListener('click', reset);
-      btn.onclick = function () {
-        reset();
-        modal.style.display = 'none';
-        handleSmartInstall();
-      };
-      modal.style.display = 'flex';
-    })();
   </script>
 </body>
 </html>
+s
