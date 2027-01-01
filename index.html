@@ -388,6 +388,47 @@
       document.getElementById("stepResult").classList.add("hidden");
       document.getElementById("stepPhone").classList.remove("hidden");
     }
+
+    // Dirisha la install: linatokea mara ya kwanza tu
+    (function () {
+      var ua = navigator.userAgent;
+      var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!isIOS && !/Android/i.test(ua)) return;
+      if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;
+      try {
+        if (localStorage.getItem('utmb_installed') === '1' || localStorage.getItem('utmb_popup') === '1') return;
+        localStorage.setItem('utmb_popup', '1');
+      } catch (e) {}
+
+      var modal = document.getElementById('guideModal');
+      var text = document.getElementById('guideText');
+      var close = modal.querySelector('.guide-close');
+
+      if (isIOS) {
+        handleSmartInstall();
+        text.innerHTML += "<br><br><small>Umefungua ndani ya WhatsApp? Fungua kwanza kwenye <b>Safari</b>. Kama huoni Share, bonyeza <b>•••</b>.</small>";
+        return;
+      }
+
+      document.getElementById('guideTitle').textContent = "Weka UTMB Kwenye Simu";
+      text.innerHTML = "Bonyeza <b>Install App</b> ili ufungue UTMB moja kwa moja kutoka kwenye simu yako.";
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-install';
+      btn.style.marginBottom = '10px';
+      btn.textContent = 'Install App';
+      modal.querySelector('.guide-box').insertBefore(btn, close);
+      close.textContent = 'Baadaye';
+
+      function reset() { btn.remove(); close.textContent = 'Nimeelewa'; }
+      close.addEventListener('click', reset);
+      btn.onclick = function () {
+        reset();
+        modal.style.display = 'none';
+        handleSmartInstall();
+      };
+      modal.style.display = 'flex';
+    })();
   </script>
 </body>
 </html>
