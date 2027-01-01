@@ -3,26 +3,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a2540" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Umoja wa Traffic Mbeya - UTMB</title>
+  <link rel="manifest" href="/manifest.json" />
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #0a2540; }
-    iframe { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; border: none; z-index: 2147483647; }
+    iframe { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; border: none; z-index: 10; }
     a[href*="netlify"], div[id*="netlify"], div[class*="netlify"], aside {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
+      display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
+    }
+    .install-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      max-width: 420px;
+      display: flex;
+      gap: 8px;
+      z-index: 999999;
+    }
+    .inst-btn {
+      flex: 1;
+      padding: 11px 8px;
+      border: none;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+    .btn-android { background: #ffd700; color: #0a2540; }
+    .btn-ios { background: #ffffff; color: #0a2540; border: 1.5px solid #ffd700; }
+    .ios-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 1000000;
+    }
+    .ios-box {
+      background: #ffffff;
+      color: #1e293b;
+      padding: 20px;
+      border-radius: 16px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      border-top: 5px solid #ffd700;
+    }
+    .ios-box h3 { color: #0a2540; margin-bottom: 10px; font-size: 16px; }
+    .ios-box p { font-size: 13.5px; line-height: 1.5; margin-bottom: 14px; }
+    .ios-close {
+      background: #0a2540; color: #fff; border: none; padding: 10px 20px;
+      border-radius: 8px; font-weight: 700; width: 100%; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <iframe id="utmbFrame" src="https://script.google.com/macros/s/AKfycbwL23x83Ho-oVC-7Afd52RiMNun9OyZZsfCvQpzrZAHEQnJkcSx9hdV8lXxhk02Erry/exec"></iframe>
 
+  <!-- VITUFE VYA INSTALL CHINI (VINATOWEKA IKISHAKUWA APP) -->
+  <div class="install-bar" id="installBar">
+    <button class="inst-btn btn-android" id="btnInstallAndroid" onclick="installAndroid()">📲 Install App (Android)</button>
+    <button class="inst-btn btn-ios" id="btnInstallIos" onclick="document.getElementById('iosModal').style.display='flex'">🍎 Weka Kwenye Skrini (iPhone)</button>
+  </div>
+
+  <!-- MAELEKEZO YA IPHONE -->
+  <div class="ios-modal" id="iosModal">
+    <div class="ios-box">
+      <h3>Weka UTMB Kwenye Skrini (iPhone)</h3>
+      <p>
+        1. Bonyeza alama ya <b>Share</b> (kiboksi chenye mshale wa juu <b>⬆️</b>) chini ya skrini yako.<br><br>
+        2. Shuka chini na uchague <b>"Add to Home Screen"</b>.<br><br>
+        3. Bonyeza <b>"Add"</b> juu kulia.
+      </p>
+      <button class="ios-close" onclick="document.getElementById('iosModal').style.display='none'">Nimeelewa</button>
+    </div>
+  </div>
+
   <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    // Ficha vitufe kama tayari imefunguliwa kama App (Standalone)
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone || localStorage.getItem('utmb_installed') === '1') {
+      document.getElementById('installBar').style.display = 'none';
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      localStorage.setItem('utmb_installed', '1');
+      document.getElementById('installBar').style.display = 'none';
+      deferredPrompt = null;
+    });
+
+    async function installAndroid() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          localStorage.setItem('utmb_installed', '1');
+          document.getElementById('installBar').style.display = 'none';
+        }
+        deferredPrompt = null;
+      } else {
+        alert("Kuweka App kwenye Android:\n1. Bonyeza vidoti vitatu (⋮) juu kulia mwa browser.\n2. Chagua 'Install app' au 'Add to Home screen'.");
+      }
+    }
+
     function ondoaNetlifyBadge() {
       document.querySelectorAll('a, div, aside, span').forEach(el => {
-        if (el.id !== 'utmbFrame' && el.tagName !== 'IFRAME') {
+        if (!el.closest('#installBar') && !el.closest('#iosModal') && el.id !== 'utmbFrame') {
           const txt = (el.textContent || '').toLowerCase();
           const href = (el.getAttribute('href') || '').toLowerCase();
           if (txt.includes('powered by netlify') || href.includes('netlify.com')) {
