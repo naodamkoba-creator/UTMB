@@ -5,11 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Umoja wa Traffic Mbeya - UTMB</title>
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0a2540; }
-    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: none; z-index: 999999; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0a2540; }
+    iframe { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; border: none; z-index: 2147483647; }
+    a[href*="netlify"], div[id*="netlify"], div[class*="netlify"], aside {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
   </style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbwL23x83Ho-oVC-7Afd52RiMNun9OyZZsfCvQpzrZAHEQnJkcSx9hdV8lXxhk02Erry/exec"></iframe>
+  <iframe id="utmbFrame" src="https://script.google.com/macros/s/AKfycbwL23x83Ho-oVC-7Afd52RiMNun9OyZZsfCvQpzrZAHEQnJkcSx9hdV8lXxhk02Erry/exec"></iframe>
+
+  <script>
+    function ondoaNetlifyBadge() {
+      document.querySelectorAll('a, div, aside, span').forEach(el => {
+        if (el.id !== 'utmbFrame' && el.tagName !== 'IFRAME') {
+          const txt = (el.textContent || '').toLowerCase();
+          const href = (el.getAttribute('href') || '').toLowerCase();
+          if (txt.includes('powered by netlify') || href.includes('netlify.com')) {
+            el.remove();
+          }
+        }
+      });
+    }
+    ondoaNetlifyBadge();
+    setInterval(ondoaNetlifyBadge, 300);
+    new MutationObserver(ondoaNetlifyBadge).observe(document.documentElement, { childList: true, subtree: true });
+  </script>
 </body>
 </html>
