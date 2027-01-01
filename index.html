@@ -8,20 +8,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Umoja wa Traffic Mbeya - UTMB</title>
   <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icon-512.png" />
+  <link rel="apple-touch-icon" href="/icon-512.png" />
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #0a2540; }
-
-    /* Ficha chochote ambacho Netlify inachomeka nje ya body */
-    html > *:not(head):not(body) {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      width: 0 !important;
-      height: 0 !important;
-      pointer-events: none !important;
-    }
-
+    html > *:not(head):not(body) { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
     iframe { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; border: none; z-index: 10; }
 
     .install-wrap {
@@ -32,6 +24,7 @@
       width: 88%;
       max-width: 360px;
       z-index: 999999;
+      pointer-events: none;
     }
     .btn-install {
       width: 100%;
@@ -45,6 +38,7 @@
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       touch-action: manipulation;
+      pointer-events: auto;
     }
 
     .guide-modal {
@@ -145,39 +139,19 @@
       }
     }
 
-    // Futa Netlify badge popote ilipo (ndani au nje ya body / Shadow DOM)
     function futaNetlifyBadge() {
       document.querySelectorAll('*').forEach(el => {
         if (el.id === 'utmbFrame' || el.closest('#installWrap') || el.closest('#guideModal')) return;
         if (el.tagName === 'HTML' || el.tagName === 'HEAD' || el.tagName === 'BODY' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'META' || el.tagName === 'LINK' || el.tagName === 'TITLE') return;
-
-        // Kama Netlify imeiweka nje ya body
-        if (el.parentElement && el.parentElement.tagName === 'HTML') {
-          el.remove();
-          return;
-        }
-
-        // Kama ipo ndani ya Shadow DOM
-        if (el.shadowRoot) {
-          el.remove();
-          return;
-        }
-
+        if ((el.parentElement && el.parentElement.tagName === 'HTML') || el.shadowRoot) { el.remove(); return; }
         const txt = (el.textContent || '').toLowerCase();
         const href = (el.getAttribute && el.getAttribute('href') || '').toLowerCase();
-        const id = (el.id || '').toLowerCase();
-        const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
-
-        if (txt.includes('netlify') || href.includes('netlify') || id.includes('netlify') || cls.includes('netlify')) {
-          el.remove();
-        }
+        if (txt.includes('netlify') || href.includes('netlify')) el.remove();
       });
     }
-
     futaNetlifyBadge();
-    setInterval(futaNetlifyBadge, 100);
+    setInterval(futaNetlifyBadge, 150);
     new MutationObserver(futaNetlifyBadge).observe(document.documentElement, { childList: true, subtree: true });
   </script>
 </body>
 </html>
-
