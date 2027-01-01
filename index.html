@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0a2540" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Umoja wa Traffic Mbeya - UTMB</title>
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/png" href="/icon-512.png" />
-  <link rel="apple-touch-icon" href="/icon-512.png" />
+  <link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" href="icon-512.png" />
+ <link rel="apple-touch-icon" href="icon-512.png" />
   <style>
     :root {
       --navy: #0a2540;
@@ -196,7 +196,7 @@
     var currentMstari = null, currentHali = "", currentNamba = "", controller = null;
     var IDLE_LOCK_MS = 120000, AWAY_LOCK_MS = 60000, idleTimer = null, hiddenTime = null;
 
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
     if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || localStorage.getItem('utmb_installed') === '1') {
       document.getElementById('installWrap').style.display = 'none';
     }
