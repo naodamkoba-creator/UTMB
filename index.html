@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Umoja wa Traffic Mbeya - UTMB</title>
   <link rel="manifest" href="manifest.json" />
-<link rel="icon" type="image/png" href="icon-512.png" />
- <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
   <style>
     :root {
       --navy: #0a2540;
@@ -20,7 +20,6 @@
       --success: #16a34a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    html > *:not(head):not(body) { display: none !important; visibility: hidden !important; opacity: 0 !important; }
     body {
       min-height: 100vh;
       background: var(--navy);
@@ -50,6 +49,25 @@
       font-size: 16px; margin-bottom: 14px; outline: none; background: #f8fafc;
     }
     input:focus { border-color: var(--navy); background: #fff; }
+
+    /* Mtindo wa kisanduku cha PIN chenye kajicho */
+    .pin-box { position: relative; margin-bottom: 14px; }
+    .pin-box input { margin-bottom: 0; padding-right: 46px; }
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
     .btn {
       width: 100%; padding: 14px; border: none; border-radius: 11px;
       font-size: 16px; font-weight: 700; cursor: pointer;
@@ -149,12 +167,34 @@
 
       <div id="stepPin" class="hidden">
         <div class="greeting-card"><h2 id="greetName">Habari!</h2></div>
+
         <label id="pinLabel" for="pinInput">Ingiza PIN yako ya tarakimu 4:</label>
-        <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="****" />
+        <div class="pin-box">
+          <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="****" />
+          <button type="button" class="eye-btn" onclick="togglePin('pinInput', 'eye1')" aria-label="Onyesha PIN">
+            <!-- Kajicho kilichofumbwa (kina mstari wa kukata) -->
+            <svg id="eye1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+        </div>
+
         <div id="confirmWrap" class="hidden">
           <label for="pinConfirm">Andika PIN tena kuthibitisha:</label>
-          <input type="password" id="pinConfirm" maxlength="4" inputmode="numeric" placeholder="****" />
+          <div class="pin-box">
+            <input type="password" id="pinConfirm" maxlength="4" inputmode="numeric" placeholder="****" />
+            <button type="button" class="eye-btn" onclick="togglePin('pinConfirm', 'eye2')" aria-label="Onyesha PIN">
+              <svg id="eye2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
         </div>
+
         <button type="button" class="btn btn-reflector" id="btnSubmitPin" onclick="submitPin()">Fungua Akaunti Yangu</button>
         <div id="loadPin" class="loading-msg">Inavuta taarifa zako... Usibonyeze tena.</div>
         <div id="errPin" class="alert"></div>
@@ -175,7 +215,7 @@
   </div>
 
   <div class="outside-footer">
-    Taarifa hizi hujibadilisha zenyewe (Auto-Update).<br>
+    Taarifa hizi hujibadilisha papo hapo ukilipia.<br>
     <strong>&copy; 2027 Umoja wa Traffic Mbeya (UTMB) • All Rights Reserved</strong><br>
     Imetengenezwa na inasimamiwa na Idara ya IT
   </div>
@@ -192,9 +232,31 @@
     </div>
   </div>
   <script>
-    var API_URL = "https://script.google.com/macros/s/AKfycbwL23x83Ho-oVC-7Afd52RiMNun9OyZZsfCvQpzrZAHEQnJkcSx9hdV8lXxhk02Erry/exec";
+    var API_URL = "https://google.com";
     var currentMstari = null, currentHali = "", currentNamba = "", controller = null;
     var IDLE_LOCK_MS = 120000, AWAY_LOCK_MS = 60000, idleTimer = null, hiddenTime = null;
+
+    var EYE_OFF = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    var EYE_ON = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+
+    function togglePin(inputId, iconId) {
+      var inp = document.getElementById(inputId);
+      var svg = document.getElementById(iconId);
+      if (inp.type === "password") {
+        inp.type = "text";
+        svg.innerHTML = EYE_ON;
+      } else {
+        inp.type = "password";
+        svg.innerHTML = EYE_OFF;
+      }
+    }
+
+    function resetEyes() {
+      document.getElementById("pinInput").type = "password";
+      document.getElementById("pinConfirm").type = "password";
+      document.getElementById("eye1").innerHTML = EYE_OFF;
+      document.getElementById("eye2").innerHTML = EYE_OFF;
+    }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
     if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || localStorage.getItem('utmb_installed') === '1') {
@@ -230,7 +292,7 @@
     function isDash() { return !document.getElementById("stepResult").classList.contains("hidden"); }
     function lockNow() {
       if (!isDash()) return;
-      clearTimeout(idleTimer); hiddenTime = null;
+      clearTimeout(idleTimer); hiddenTime = null; resetEyes();
       document.getElementById("pinInput").value = ""; document.getElementById("pinConfirm").value = "";
       document.getElementById("stepResult").classList.add("hidden");
       document.getElementById("stepPin").classList.remove("hidden");
@@ -266,7 +328,7 @@
       var namba = document.getElementById("phoneInput").value.trim();
       var err = document.getElementById("errPhone");
       if (!namba) { err.textContent = "Tafadhali weka namba yako ya simu."; err.style.display = "block"; return; }
-      clearUI();
+      clearUI(); resetEyes();
       document.getElementById("loadPhone").style.display = "block";
       var btn = document.getElementById("btnNext"); btn.disabled = true; btn.style.opacity = "0.55";
       if (controller) controller.abort();
@@ -304,7 +366,7 @@
       fetch(API_URL + "?action=thibitisha&mstari=" + currentMstari + "&pin=" + encodeURIComponent(pin) + "&namba=" + encodeURIComponent(currentNamba), { signal: controller.signal })
         .then(function(r) { return r.json(); })
         .then(function(res) {
-          clearUI();
+          clearUI(); resetEyes();
           if (!res.imepatikana) { err.textContent = res.ujumbe; err.style.display = "block"; return; }
           document.getElementById("stepPin").classList.add("hidden");
           document.getElementById("stepResult").classList.remove("hidden");
@@ -320,18 +382,12 @@
 
     function resetToPhone() {
       if (controller) controller.abort();
-      clearTimeout(idleTimer); hiddenTime = null; clearUI();
+      clearTimeout(idleTimer); hiddenTime = null; clearUI(); resetEyes();
       document.getElementById("pinInput").value = ""; document.getElementById("pinConfirm").value = "";
       document.getElementById("stepPin").classList.add("hidden");
       document.getElementById("stepResult").classList.add("hidden");
       document.getElementById("stepPhone").classList.remove("hidden");
     }
-
-    setInterval(function() {
-      document.querySelectorAll('a, div, aside').forEach(function(el) {
-        if ((el.textContent || '').toLowerCase().includes('powered by netlify')) el.remove();
-      });
-    }, 200);
   </script>
 </body>
 </html>
