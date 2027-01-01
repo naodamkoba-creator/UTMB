@@ -5,72 +5,180 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0a2540" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Umoja wa Traffic Mbeya - UTMB</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/icon-512.png" />
   <link rel="apple-touch-icon" href="/icon-512.png" />
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #0a2540; }
-    html > *:not(head):not(body) { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
-    iframe { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; border: none; z-index: 10; }
-
-    .install-wrap {
-      position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 88%;
-      max-width: 360px;
-      z-index: 999999;
-      pointer-events: none;
+    :root {
+      --navy: #0a2540;
+      --white: #ffffff;
+      --reflector: #ffd700;
+      --text: #1e293b;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --success: #16a34a;
     }
-    .btn-install {
-      width: 100%;
-      padding: 13px 16px;
-      background: #ffd700;
-      color: #0a2540;
-      border: none;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      touch-action: manipulation;
-      pointer-events: auto;
-    }
-
-    .guide-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      display: none;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    html > *:not(head):not(body) { display: none !important; visibility: hidden !important; opacity: 0 !important; }
+    body {
+      min-height: 100vh;
+      background: var(--navy);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 20px;
-      z-index: 1000000;
+      padding: 16px 16px 75px 16px;
+    }
+    .card {
+      background: var(--white);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      border-top: 6px solid var(--reflector);
+    }
+    .logo-header { padding: 24px 18px 10px 18px; text-align: center; }
+    .logo-header h1 { font-size: 18px; font-weight: 800; color: var(--navy); margin-top: 10px; }
+    .logo-header p { font-size: 13.5px; color: var(--muted); margin-top: 6px; font-style: italic; }
+    .content { padding: 14px 24px 24px 24px; }
+    label { display: block; font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 7px; }
+    input {
+      width: 100%; padding: 14px; border: 1.5px solid #cbd5e1; border-radius: 11px;
+      font-size: 16px; margin-bottom: 14px; outline: none; background: #f8fafc;
+    }
+    input:focus { border-color: var(--navy); background: #fff; }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 11px;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { background: var(--navy); color: var(--white); }
+    .btn-reflector { background: var(--reflector); color: var(--navy); }
+    .btn-secondary { background: #e2e8f0; color: var(--navy); margin-top: 10px; }
+    .btn-whatsapp {
+      display: block; margin-top: 12px; padding: 12px; background: #dcfce7;
+      color: #15803d; border: 1px solid #86efac; border-radius: 11px;
+      font-size: 14px; font-weight: 700; text-align: center; text-decoration: none;
+    }
+    .alert {
+      padding: 11px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      text-align: center; margin-top: 12px; display: none;
+      background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5;
+    }
+    .loading-msg {
+      text-align: center; font-size: 13.5px; font-weight: 700; color: var(--navy);
+      background: #fef9c3; padding: 11px; border-radius: 10px; border: 1px solid #fde047;
+      margin-top: 12px; display: none;
+    }
+    .instructions { margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0; font-size: 12.5px; color: var(--muted); }
+    .instructions ul { padding-left: 18px; margin-top: 6px; }
+    .instructions li { margin-bottom: 4px; }
+    .greeting-card {
+      background: var(--navy); color: var(--white); padding: 16px; border-radius: 12px;
+      border-left: 5px solid var(--reflector); margin-bottom: 16px; text-align: center;
+    }
+    .greeting-card h2 { font-size: 18px; font-weight: 800; }
+    .row-stat {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 15px; background: #f8fafc; border: 1px solid #e2e8f0;
+      border-radius: 11px; margin-bottom: 10px;
+    }
+    .row-stat span { font-size: 15px; font-weight: 600; color: var(--muted); }
+    .row-stat strong { font-size: 16.5px; color: var(--navy); }
+    .row-akiba { border-left: 4px solid var(--success); }
+    .row-akiba strong { color: var(--success); }
+    .row-deni { border-left: 4px solid var(--danger); }
+    .row-deni strong { color: var(--danger); }
+    .min-note { text-align: center; font-size: 12.5px; color: var(--navy); background: #fef9c3; padding: 9px; border-radius: 9px; margin: 12px 0; }
+    .outside-footer { text-align: center; margin-top: 16px; font-size: 11.5px; color: rgba(255,255,255,0.85); line-height: 1.6; }
+    .install-wrap {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: 88%; max-width: 360px; z-index: 999999;
+    }
+    .btn-install {
+      width: 100%; padding: 13px; background: #ffd700; color: #0a2540; border: none;
+      border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .guide-modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none;
+      justify-content: center; align-items: center; padding: 20px; z-index: 1000000;
     }
     .guide-box {
-      background: #ffffff;
-      color: #1e293b;
-      padding: 22px;
-      border-radius: 16px;
-      max-width: 360px;
-      width: 100%;
-      text-align: center;
-      border-top: 5px solid #ffd700;
+      background: #fff; color: #1e293b; padding: 22px; border-radius: 16px;
+      max-width: 360px; width: 100%; text-align: center; border-top: 5px solid #ffd700;
     }
     .guide-box h3 { color: #0a2540; margin-bottom: 10px; font-size: 16px; }
     .guide-box p { font-size: 13.5px; line-height: 1.6; margin-bottom: 16px; text-align: left; }
-    .guide-close {
-      background: #0a2540; color: #ffffff; border: none; padding: 11px 20px;
-      border-radius: 10px; font-weight: 700; width: 100%; cursor: pointer; font-size: 14px;
-    }
+    .guide-close { background: #0a2540; color: #fff; border: none; padding: 11px; border-radius: 10px; font-weight: 700; width: 100%; cursor: pointer; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <iframe id="utmbFrame" src="https://script.google.com/macros/s/AKfycbwL23x83Ho-oVC-7Afd52RiMNun9OyZZsfCvQpzrZAHEQnJkcSx9hdV8lXxhk02Erry/exec"></iframe>
+  <div class="card">
+    <div class="logo-header">
+      <svg width="88" height="88" viewBox="0 0 100 100" xmlns="http://w3.org">
+        <path d="M50 5 L88 20 V52 C88 74 70 90 50 96 C30 90 12 74 12 52 V20 L50 5 Z" fill="#0a2540" stroke="#ffd700" stroke-width="5"/>
+        <rect x="41" y="20" width="18" height="44" rx="5" fill="#1e293b" stroke="#ffd700" stroke-width="2"/>
+        <circle cx="50" cy="29" r="4.5" fill="#ef4444"/>
+        <circle cx="50" cy="42" r="4.5" fill="#facc15"/>
+        <circle cx="50" cy="55" r="4.5" fill="#22c55e"/>
+        <text x="50" y="79" font-family="Arial, sans-serif" font-size="13" font-weight="900" fill="#ffd700" text-anchor="middle">UTMB</text>
+      </svg>
+      <h1>UMOJA WA TRAFFIC MBEYA (UTMB)</h1>
+      <p>"Pamoja katika faraja, pamoja katika maisha"</p>
+    </div>
+
+    <div class="content">
+      <div id="stepPhone">
+        <label for="phoneInput">Namba ya Simu Iliyosajiliwa M-Koba:</label>
+        <input type="tel" id="phoneInput" placeholder="Mfano: 0784568631" />
+        <button type="button" class="btn btn-primary" id="btnNext" onclick="checkPhone()">Endelea</button>
+        <div id="loadPhone" class="loading-msg">Inavuta taarifa zako... Usibonyeze tena.</div>
+        <div id="errPhone" class="alert"></div>
+        <div class="instructions">
+          <strong>Maelekezo Mafupi:</strong>
+          <ul>
+            <li>Weka namba yako ya simu kupata taarifa zako pekee.</li>
+            <li>Mara ya kwanza utatengeneza PIN yako ya siri ya tarakimu 4.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="stepPin" class="hidden">
+        <div class="greeting-card"><h2 id="greetName">Habari!</h2></div>
+        <label id="pinLabel" for="pinInput">Ingiza PIN yako ya tarakimu 4:</label>
+        <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="****" />
+        <div id="confirmWrap" class="hidden">
+          <label for="pinConfirm">Andika PIN tena kuthibitisha:</label>
+          <input type="password" id="pinConfirm" maxlength="4" inputmode="numeric" placeholder="****" />
+        </div>
+        <button type="button" class="btn btn-reflector" id="btnSubmitPin" onclick="submitPin()">Fungua Akaunti Yangu</button>
+        <div id="loadPin" class="loading-msg">Inavuta taarifa zako... Usibonyeze tena.</div>
+        <div id="errPin" class="alert"></div>
+        <button type="button" class="btn btn-secondary" onclick="resetToPhone()">Badili Namba</button>
+        <a class="btn-whatsapp" href="whatsapp://send?phone=255784568631&text=Habari%20IT%2C%20naomba%20msaada%20wa%20ku-reset%20PIN%20yangu%20ya%20UTMB.">Umesahau PIN? Wasiliana na IT</a>
+      </div>
+
+      <div id="stepResult" class="hidden">
+        <div class="greeting-card"><h2 id="resGreeting">Habari!</h2></div>
+        <div class="row-stat"><span>Jumla ya Michango:</span><strong id="valMichango">TSh 0</strong></div>
+        <div class="row-stat"><span>Huduma:</span><strong id="valHuduma">TSh 0</strong></div>
+        <div class="row-stat row-akiba"><span>Akiba:</span><strong id="valAkiba">TSh 0</strong></div>
+        <div class="row-stat row-deni"><span>Deni:</span><strong id="valDeni">TSh 0</strong></div>
+        <div class="min-note">Kiwango cha chini cha Akiba ni <strong>Tsh 20,000</strong>.</div>
+        <button type="button" class="btn btn-primary" onclick="resetToPhone()">Funga Akaunti (Logout)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="outside-footer">
+    Taarifa hizi hujibadilisha zenyewe (Auto-Update).<br>
+    <strong>&copy; 2027 Umoja wa Traffic Mbeya (UTMB) • All Rights Reserved</strong><br>
+    Imetengenezwa na inasimamiwa na Idara ya IT
+  </div>
 
   <div class="install-wrap" id="installWrap">
     <button type="button" class="btn-install" onclick="handleSmartInstall()">Install App</button>
@@ -83,75 +191,147 @@
       <button type="button" class="guide-close" onclick="document.getElementById('guideModal').style.display='none'">Nimeelewa</button>
     </div>
   </div>
-
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
+    var API_URL = "https://script.google.com/macros/s/AKfycbwL23x83Ho-oVC-7Afd52RiMNun9OyZZsfCvQpzrZAHEQnJkcSx9hdV8lXxhk02Erry/exec";
+    var currentMstari = null, currentHali = "", currentNamba = "", controller = null;
+    var IDLE_LOCK_MS = 120000, AWAY_LOCK_MS = 60000, idleTimer = null, hiddenTime = null;
 
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (isStandalone || localStorage.getItem('utmb_installed') === '1') {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || localStorage.getItem('utmb_installed') === '1') {
       document.getElementById('installWrap').style.display = 'none';
     }
 
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
-
-    window.addEventListener('appinstalled', () => {
+    var deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); deferredPrompt = e; });
+    window.addEventListener('appinstalled', function() {
       localStorage.setItem('utmb_installed', '1');
       document.getElementById('installWrap').style.display = 'none';
-      deferredPrompt = null;
     });
 
-    function isIOSDevice() {
-      return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    }
-
-    async function handleSmartInstall() {
-      if (isIOSDevice()) {
-        document.getElementById('guideTitle').textContent = "Maelekezo ya Kuweka App (iPhone)";
-        document.getElementById('guideText').innerHTML =
-          "1. Bonyeza alama ya <b>Share</b> (kiboksi chenye mshale wa juu) chini ya skrini yako.<br><br>" +
-          "2. Shuka chini na uchague <b>\"Add to Home Screen\"</b>.<br><br>" +
-          "3. Bonyeza <b>\"Add\"</b> juu kulia ili app ikae kwenye skrini.";
+    function handleSmartInstall() {
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        document.getElementById('guideTitle').textContent = "Weka App Kwenye Simu (iPhone)";
+        document.getElementById('guideText').innerHTML = "1. Bonyeza alama ya <b>Share</b> chini ya skrini.<br><br>2. Chagua <b>\"Add to Home Screen\"</b>.<br><br>3. Bonyeza <b>\"Add\"</b> juu kulia.";
         document.getElementById('guideModal').style.display = 'flex';
-        return;
-      }
-
-      if (deferredPrompt) {
+      } else if (deferredPrompt) {
         deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          localStorage.setItem('utmb_installed', '1');
-          document.getElementById('installWrap').style.display = 'none';
-        }
-        deferredPrompt = null;
+        deferredPrompt.userChoice.then(function(r) {
+          if (r.outcome === 'accepted') { localStorage.setItem('utmb_installed', '1'); document.getElementById('installWrap').style.display = 'none'; }
+          deferredPrompt = null;
+        });
       } else {
-        document.getElementById('guideTitle').textContent = "Maelekezo ya Kuweka App (Android)";
-        document.getElementById('guideText').innerHTML =
-          "1. Bonyeza <b>vidoti vitatu (⋮)</b> juu kulia mwa browser yako.<br><br>" +
-          "2. Chagua <b>\"Install app\"</b> au <b>\"Add to Home screen\"</b>.<br><br>" +
-          "3. Bonyeza <b>\"Install\"</b> na app itaonekana kwenye simu yako.";
+        document.getElementById('guideTitle').textContent = "Weka App Kwenye Simu (Android)";
+        document.getElementById('guideText').innerHTML = "1. Bonyeza <b>vidoti vitatu (⋮)</b> juu kulia.<br><br>2. Chagua <b>\"Install app\"</b> au <b>\"Add to Home screen\"</b>.<br><br>3. Bonyeza <b>\"Install\"</b>.";
         document.getElementById('guideModal').style.display = 'flex';
       }
     }
 
-    function futaNetlifyBadge() {
-      document.querySelectorAll('*').forEach(el => {
-        if (el.id === 'utmbFrame' || el.closest('#installWrap') || el.closest('#guideModal')) return;
-        if (el.tagName === 'HTML' || el.tagName === 'HEAD' || el.tagName === 'BODY' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'META' || el.tagName === 'LINK' || el.tagName === 'TITLE') return;
-        if ((el.parentElement && el.parentElement.tagName === 'HTML') || el.shadowRoot) { el.remove(); return; }
-        const txt = (el.textContent || '').toLowerCase();
-        const href = (el.getAttribute && el.getAttribute('href') || '').toLowerCase();
-        if (txt.includes('netlify') || href.includes('netlify')) el.remove();
-      });
+    function isDash() { return !document.getElementById("stepResult").classList.contains("hidden"); }
+    function lockNow() {
+      if (!isDash()) return;
+      clearTimeout(idleTimer); hiddenTime = null;
+      document.getElementById("pinInput").value = ""; document.getElementById("pinConfirm").value = "";
+      document.getElementById("stepResult").classList.add("hidden");
+      document.getElementById("stepPin").classList.remove("hidden");
+      document.getElementById("pinLabel").textContent = "Akaunti imejifunga. Ingiza PIN:";
+      document.getElementById("confirmWrap").classList.add("hidden");
+      currentHali = "WEKA_PIN"; clearUI();
+      var el = document.getElementById("errPin"); el.textContent = "Akaunti imejifunga. Ingiza PIN kuendelea."; el.style.display = "block";
     }
-    futaNetlifyBadge();
-    setInterval(futaNetlifyBadge, 150);
-    new MutationObserver(futaNetlifyBadge).observe(document.documentElement, { childList: true, subtree: true });
+    function resetIdle() { if (isDash()) { clearTimeout(idleTimer); idleTimer = setTimeout(lockNow, IDLE_LOCK_MS); } }
+    ["touchstart", "click", "scroll", "keydown"].forEach(function(ev) { document.addEventListener(ev, resetIdle, { passive: true }); });
+    document.addEventListener("visibilitychange", function() {
+      if (!isDash()) return;
+      if (document.hidden) hiddenTime = Date.now();
+      else if (hiddenTime && (Date.now() - hiddenTime >= AWAY_LOCK_MS)) lockNow();
+      else { hiddenTime = null; resetIdle(); }
+    });
+
+    function salamu() {
+      var h = new Date().getHours();
+      return (h >= 5 && h < 12) ? "Habari za asubuhi" : (h >= 12 && h < 16) ? "Habari za mchana" : (h >= 16 && h < 20) ? "Habari za jioni" : "Habari za usiku";
+    }
+
+    function clearUI() {
+      document.getElementById("errPhone").style.display = "none";
+      document.getElementById("errPin").style.display = "none";
+      document.getElementById("loadPhone").style.display = "none";
+      document.getElementById("loadPin").style.display = "none";
+      document.getElementById("btnNext").disabled = false; document.getElementById("btnNext").style.opacity = "1";
+      document.getElementById("btnSubmitPin").disabled = false; document.getElementById("btnSubmitPin").style.opacity = "1";
+    }
+
+    function checkPhone() {
+      var namba = document.getElementById("phoneInput").value.trim();
+      var err = document.getElementById("errPhone");
+      if (!namba) { err.textContent = "Tafadhali weka namba yako ya simu."; err.style.display = "block"; return; }
+      clearUI();
+      document.getElementById("loadPhone").style.display = "block";
+      var btn = document.getElementById("btnNext"); btn.disabled = true; btn.style.opacity = "0.55";
+      if (controller) controller.abort();
+      controller = new AbortController();
+
+      fetch(API_URL + "?action=kagua&namba=" + encodeURIComponent(namba), { signal: controller.signal })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          clearUI();
+          if (res.hali === "KOSA") { err.textContent = res.ujumbe; err.style.display = "block"; return; }
+          if (res.imefungwa) { err.textContent = "Akaunti imefungwa kutokana na kukosea PIN mara 3. Wasiliana na IT."; err.style.display = "block"; return; }
+          currentMstari = res.mstari; currentHali = res.hali; currentNamba = namba;
+          document.getElementById("stepPhone").classList.add("hidden");
+          document.getElementById("stepPin").classList.remove("hidden");
+          document.getElementById("greetName").textContent = salamu() + ", " + res.jina + "!";
+          document.getElementById("pinLabel").textContent = res.hali === "SAJILI_PIN" ? "Tengeneza PIN mpya ya tarakimu 4:" : "Ingiza PIN yako ya tarakimu 4:";
+          document.getElementById("confirmWrap").classList.toggle("hidden", res.hali !== "SAJILI_PIN");
+        })
+        .catch(function(e) { if (e.name !== "AbortError") { clearUI(); err.textContent = "Hitilafu ya mtandao. Jaribu tena."; err.style.display = "block"; } });
+    }
+
+    function submitPin() {
+      var pin = document.getElementById("pinInput").value.trim();
+      var err = document.getElementById("errPin");
+      if (!/^\d{4}$/.test(pin)) { err.textContent = "PIN lazima iwe tarakimu 4."; err.style.display = "block"; return; }
+      if (currentHali === "SAJILI_PIN" && pin !== document.getElementById("pinConfirm").value.trim()) {
+        err.textContent = "PIN ulizoandika hazifanani."; err.style.display = "block"; return;
+      }
+      clearUI();
+      document.getElementById("loadPin").style.display = "block";
+      var btn = document.getElementById("btnSubmitPin"); btn.disabled = true; btn.style.opacity = "0.55";
+      if (controller) controller.abort();
+      controller = new AbortController();
+
+      fetch(API_URL + "?action=thibitisha&mstari=" + currentMstari + "&pin=" + encodeURIComponent(pin) + "&namba=" + encodeURIComponent(currentNamba), { signal: controller.signal })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          clearUI();
+          if (!res.imepatikana) { err.textContent = res.ujumbe; err.style.display = "block"; return; }
+          document.getElementById("stepPin").classList.add("hidden");
+          document.getElementById("stepResult").classList.remove("hidden");
+          document.getElementById("resGreeting").textContent = salamu() + ", " + res.jinaKamili + "!";
+          document.getElementById("valMichango").textContent = "TSh " + res.jumlaMichango;
+          document.getElementById("valHuduma").textContent = "TSh " + res.huduma;
+          document.getElementById("valAkiba").textContent = "TSh " + res.akiba;
+          document.getElementById("valDeni").textContent = "TSh " + res.deni;
+          hiddenTime = null; resetIdle();
+        })
+        .catch(function(e) { if (e.name !== "AbortError") { clearUI(); err.textContent = "Hitilafu ya mtandao. Jaribu tena."; err.style.display = "block"; } });
+    }
+
+    function resetToPhone() {
+      if (controller) controller.abort();
+      clearTimeout(idleTimer); hiddenTime = null; clearUI();
+      document.getElementById("pinInput").value = ""; document.getElementById("pinConfirm").value = "";
+      document.getElementById("stepPin").classList.add("hidden");
+      document.getElementById("stepResult").classList.add("hidden");
+      document.getElementById("stepPhone").classList.remove("hidden");
+    }
+
+    setInterval(function() {
+      document.querySelectorAll('a, div, aside').forEach(function(el) {
+        if ((el.textContent || '').toLowerCase().includes('powered by netlify')) el.remove();
+      });
+    }, 200);
   </script>
 </body>
 </html>
